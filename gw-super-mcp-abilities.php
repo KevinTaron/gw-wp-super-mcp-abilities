@@ -3,7 +3,7 @@
  * Plugin Name:       Gutwerker MCP Abilities
  * Plugin URI:        https://github.com/gutwerker/gw-super-mcp-abilities
  * Description:       Exposes WordPress content (posts, pages, CPTs, media, metadata & taxonomies) to AI assistants via the Model Context Protocol (MCP).
- * Version:           1.4.1
+ * Version:           1.4.2
  * Requires at least: 6.8
  * Requires PHP:      7.4
  * Requires Plugins:  mcp-adapter, abilities-api
@@ -22,6 +22,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 // 1. Settings Page
 if ( file_exists( plugin_dir_path( __FILE__ ) . 'admin/settings-page.php' ) ) {
     require_once plugin_dir_path( __FILE__ ) . 'admin/settings-page.php';
+}
+
+// 1b. Permission helpers
+if ( file_exists( plugin_dir_path( __FILE__ ) . 'includes/permissions.php' ) ) {
+    require_once plugin_dir_path( __FILE__ ) . 'includes/permissions.php';
 }
 
 // 2. Registrator Class

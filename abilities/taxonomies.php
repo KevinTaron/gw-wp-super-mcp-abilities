@@ -28,7 +28,7 @@ function gw_mcp_register_tax_abilities() {
                         ),
                     ),
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'edit_posts' ),
                 'execute_callback'    => 'gw_read_taxonomies_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -59,7 +59,7 @@ function gw_mcp_register_tax_abilities() {
                     ),
                     'required' => [ 'taxonomy' ]
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'edit_posts' ),
                 'execute_callback'    => 'gw_read_terms_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -96,7 +96,7 @@ function gw_mcp_register_tax_abilities() {
                     ),
                     'required' => [ 'taxonomy', 'term_name' ]
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'manage_categories' ),
                 'execute_callback'    => 'gw_create_term_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -133,7 +133,7 @@ function gw_mcp_register_tax_abilities() {
                     ),
                     'required' => [ 'term_id', 'taxonomy' ]
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'manage_categories' ),
                 'execute_callback'    => 'gw_update_term_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -162,7 +162,7 @@ function gw_mcp_register_tax_abilities() {
                     ),
                     'required' => [ 'term_id', 'taxonomy' ]
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'manage_categories' ),
                 'execute_callback'    => 'gw_delete_term_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -201,7 +201,7 @@ function gw_mcp_register_tax_abilities() {
                     ),
                     'required' => [ 'post_id', 'taxonomy', 'terms' ]
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'edit_post', 'post_id', 'edit_posts' ),
                 'execute_callback'    => 'gw_assign_terms_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )

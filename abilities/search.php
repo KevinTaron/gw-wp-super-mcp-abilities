@@ -39,7 +39,7 @@ function gw_mcp_register_search_abilities() {
                     ),
                     'required' => [ 'query' ]
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'edit_posts' ),
                 'execute_callback'    => 'gw_search_content_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )

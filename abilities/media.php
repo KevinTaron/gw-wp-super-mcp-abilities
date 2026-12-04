@@ -62,7 +62,7 @@ function gw_mcp_register_media_abilities() {
                         'pages' => array( 'type' => 'integer' ),
                     ),
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'upload_files' ),
                 'execute_callback'    => 'gw_list_media_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -87,7 +87,7 @@ function gw_mcp_register_media_abilities() {
                     ),
                     'required' => [ 'attachment_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'upload_files' ),
                 'execute_callback'    => 'gw_read_media_details_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -139,7 +139,7 @@ function gw_mcp_register_media_abilities() {
                         ),
                     ),
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'upload_files' ),
                 'execute_callback'    => 'gw_upload_media_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -184,7 +184,7 @@ function gw_mcp_register_media_abilities() {
                     ),
                     'required' => [ 'attachment_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'edit_post', 'attachment_id', 'upload_files' ),
                 'execute_callback'    => 'gw_update_media_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -214,7 +214,7 @@ function gw_mcp_register_media_abilities() {
                     ),
                     'required' => [ 'attachment_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'delete_post', 'attachment_id', 'upload_files' ),
                 'execute_callback'    => 'gw_delete_media_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -248,7 +248,7 @@ function gw_mcp_register_media_abilities() {
                     ),
                     'required' => [ 'post_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'edit_post', 'post_id', 'edit_posts' ),
                 'execute_callback'    => 'gw_set_featured_image_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -299,7 +299,7 @@ function gw_mcp_register_media_abilities() {
                     ),
                     'required' => [ 'items' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'edit_others_posts' ),
                 'execute_callback'    => 'gw_bulk_update_media_meta_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -330,7 +330,7 @@ function gw_mcp_register_media_abilities() {
                     ),
                     'required' => [ 'filename' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'upload_files' ),
                 'execute_callback'    => 'gw_start_chunked_upload_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -363,7 +363,7 @@ function gw_mcp_register_media_abilities() {
                     ),
                     'required' => [ 'upload_id', 'chunk_data', 'chunk_index' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'upload_files' ),
                 'execute_callback'    => 'gw_append_upload_chunk_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -408,7 +408,7 @@ function gw_mcp_register_media_abilities() {
                     ),
                     'required' => [ 'upload_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'upload_files' ),
                 'execute_callback'    => 'gw_finish_chunked_upload_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -669,11 +669,11 @@ function gw_upload_media_execute( $input ) {
     }
 
     if ( $needs_update ) {
-        wp_update_post( $post_update );
+        wp_update_post( wp_slash( $post_update ) );
     }
 
     if ( ! empty( $input['alt_text'] ) ) {
-        update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $input['alt_text'] ) );
+        update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( sanitize_text_field( $input['alt_text'] ) ) );
     }
 
     return array(
@@ -745,14 +745,14 @@ function gw_update_media_execute( $input ) {
     }
 
     if ( $needs_update ) {
-        $result = wp_update_post( $post_update, true );
+        $result = wp_update_post( wp_slash( $post_update ), true );
         if ( is_wp_error( $result ) ) {
             return $result;
         }
     }
 
     if ( isset( $input['alt_text'] ) ) {
-        update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $input['alt_text'] ) );
+        update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( sanitize_text_field( $input['alt_text'] ) ) );
         $changes[] = 'alt_text';
     }
 
@@ -896,11 +896,11 @@ function gw_bulk_update_media_meta_execute( $input ) {
         }
 
         if ( $needs_update ) {
-            wp_update_post( $post_update );
+            wp_update_post( wp_slash( $post_update ) );
         }
 
         if ( isset( $item['alt_text'] ) ) {
-            update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $item['alt_text'] ) );
+            update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( sanitize_text_field( $item['alt_text'] ) ) );
             $changes[] = 'alt_text';
         }
 
@@ -1125,11 +1125,11 @@ function gw_finish_chunked_upload_execute( $input ) {
     }
 
     if ( $needs_update ) {
-        wp_update_post( $post_update );
+        wp_update_post( wp_slash( $post_update ) );
     }
 
     if ( ! empty( $input['alt_text'] ) ) {
-        update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $input['alt_text'] ) );
+        update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( sanitize_text_field( $input['alt_text'] ) ) );
     }
 
     return array(

@@ -23,7 +23,7 @@ function gw_mcp_register_site_info_abilities() {
                     'type'       => 'object',
                     'properties' => array(),
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'activate_plugins' ),
                 'execute_callback'    => 'gw_list_plugins_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -42,7 +42,7 @@ function gw_mcp_register_site_info_abilities() {
                     'type'       => 'object',
                     'properties' => array(),
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'switch_themes' ),
                 'execute_callback'    => 'gw_list_themes_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -61,7 +61,7 @@ function gw_mcp_register_site_info_abilities() {
                     'type'       => 'object',
                     'properties' => array(),
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'edit_theme_options' ),
                 'execute_callback'    => 'gw_get_menus_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )

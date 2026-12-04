@@ -34,7 +34,7 @@ function gw_mcp_register_meta_abilities() {
                     ),
                     'required' => [ 'post_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'edit_post', 'post_id', 'edit_posts' ),
                 'execute_callback'    => 'gw_read_metadata_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -63,7 +63,7 @@ function gw_mcp_register_meta_abilities() {
                     ),
                     'required' => [ 'post_id', 'meta' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'edit_post', 'post_id', 'edit_posts' ),
                 'execute_callback'    => 'gw_write_metadata_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -147,7 +147,7 @@ function gw_write_metadata_execute( $input ) {
         // Sanitize scalar values, allow arrays/objects to pass through (they get serialized by WP)
         $sanitized_value = is_scalar( $value ) ? sanitize_text_field( (string) $value ) : $value;
 
-        $result = update_post_meta( $post_id, $sanitized_key, $sanitized_value );
+        $result = update_post_meta( $post_id, $sanitized_key, wp_slash( $sanitized_value ) );
         if ( false !== $result ) {
             $updated[ $sanitized_key ] = $sanitized_value;
         } else {

@@ -53,7 +53,7 @@ function gw_mcp_register_seo_abilities() {
                     ),
                     'required' => [ 'post_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'edit_post', 'post_id', 'edit_posts' ),
                 'execute_callback'    => 'gw_read_seo_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -90,7 +90,7 @@ function gw_mcp_register_seo_abilities() {
                     ),
                     'required' => [ 'post_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'edit_post', 'post_id', 'edit_posts' ),
                 'execute_callback'    => 'gw_update_seo_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -131,10 +131,10 @@ function gw_update_seo_execute( $input ) {
     if ( isset( $input['focus_keyword'] ) ) {
         $keyword = sanitize_text_field( $input['focus_keyword'] );
         if ( $is_yoast ) {
-            update_post_meta( $post_id, '_yoast_wpseo_focuskw', $keyword );
+            update_post_meta( $post_id, '_yoast_wpseo_focuskw', wp_slash( $keyword ) );
         }
         if ( $is_rankmath ) {
-            update_post_meta( $post_id, 'rank_math_focus_keyword', $keyword );
+            update_post_meta( $post_id, 'rank_math_focus_keyword', wp_slash( $keyword ) );
         }
         $updated['focus_keyword'] = $keyword;
     }
@@ -143,10 +143,10 @@ function gw_update_seo_execute( $input ) {
     if ( isset( $input['seo_title'] ) ) {
         $title = sanitize_text_field( $input['seo_title'] );
         if ( $is_yoast ) {
-            update_post_meta( $post_id, '_yoast_wpseo_title', $title );
+            update_post_meta( $post_id, '_yoast_wpseo_title', wp_slash( $title ) );
         }
         if ( $is_rankmath ) {
-            update_post_meta( $post_id, 'rank_math_title', $title );
+            update_post_meta( $post_id, 'rank_math_title', wp_slash( $title ) );
         }
         $updated['seo_title'] = $title;
     }
@@ -155,10 +155,10 @@ function gw_update_seo_execute( $input ) {
     if ( isset( $input['seo_description'] ) ) {
         $description = sanitize_textarea_field( $input['seo_description'] );
         if ( $is_yoast ) {
-            update_post_meta( $post_id, '_yoast_wpseo_metadesc', $description );
+            update_post_meta( $post_id, '_yoast_wpseo_metadesc', wp_slash( $description ) );
         }
         if ( $is_rankmath ) {
-            update_post_meta( $post_id, 'rank_math_description', $description );
+            update_post_meta( $post_id, 'rank_math_description', wp_slash( $description ) );
         }
         $updated['seo_description'] = $description;
     }

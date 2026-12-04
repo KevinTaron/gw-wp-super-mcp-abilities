@@ -23,7 +23,7 @@ function gw_mcp_register_gutenberg_abilities() {
                     'type'       => 'object',
                     'properties' => array(),
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'edit_posts' ),
                 'execute_callback'    => 'gw_list_block_patterns_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -48,7 +48,7 @@ function gw_mcp_register_gutenberg_abilities() {
                         ),
                     ),
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'edit_theme_options' ),
                 'execute_callback'    => 'gw_read_templates_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )

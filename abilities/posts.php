@@ -40,7 +40,7 @@ function gw_mcp_register_posts_abilities() {
                         'total' => array( 'type' => 'integer' ),
                     ),
                 ),
-                'permission_callback' => '__return_true', // Public Data
+                'permission_callback' => gw_mcp_cap( 'edit_posts' ),
                 'execute_callback'    => 'gw_get_posts_execute',
                 'meta' => array(
                     'mcp' => array(
@@ -69,7 +69,7 @@ function gw_mcp_register_posts_abilities() {
                     ),
                     'required' => [ 'post_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'edit_post', 'post_id', 'edit_posts' ),
                 'execute_callback'    => 'gw_read_post_details_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -108,7 +108,7 @@ function gw_mcp_register_posts_abilities() {
                     ),
                     'required' => [ 'title', 'content' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_can_create( 'post', 'draft' ),
                 'execute_callback'    => 'gw_create_post_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -145,7 +145,7 @@ function gw_mcp_register_posts_abilities() {
                     ),
                     'required' => [ 'post_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'edit_post', 'post_id', 'edit_posts' ),
                 'execute_callback'    => 'gw_update_post_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -210,8 +210,8 @@ function gw_read_post_details_execute( $input ) {
 
 function gw_create_post_execute( $input ) {
     $post_data = array(
-        'post_title'   => sanitize_text_field( $input['title'] ),
-        'post_content' => wp_kses_post( $input['content'] ),
+        'post_title'   => wp_slash( sanitize_text_field( $input['title'] ) ),
+        'post_content' => wp_slash( (string) $input['content'] ),
         'post_status'  => isset( $input['status'] ) ? sanitize_text_field( $input['status'] ) : 'draft',
         'post_type'    => 'post',
     );
@@ -246,11 +246,11 @@ function gw_update_post_execute( $input ) {
     );
 
     if ( isset( $input['title'] ) && ! empty( $input['title'] ) ) {
-        $post_data['post_title'] = sanitize_text_field( $input['title'] );
+        $post_data['post_title'] = wp_slash( sanitize_text_field( $input['title'] ) );
     }
 
     if ( isset( $input['content'] ) ) {
-        $post_data['post_content'] = wp_kses_post( $input['content'] );
+        $post_data['post_content'] = wp_slash( (string) $input['content'] );
     }
 
     if ( isset( $input['status'] ) && ! empty( $input['status'] ) ) {

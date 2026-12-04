@@ -36,7 +36,7 @@ function gw_mcp_register_pages_abilities() {
                         'total' => array( 'type' => 'integer' ),
                     ),
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'edit_pages' ),
                 'execute_callback'    => 'gw_read_pages_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -75,7 +75,7 @@ function gw_mcp_register_pages_abilities() {
                     ),
                     'required' => [ 'title', 'content' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_can_create( 'page', 'publish' ),
                 'execute_callback'    => 'gw_create_page_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -100,7 +100,7 @@ function gw_mcp_register_pages_abilities() {
                     ),
                     'required' => [ 'page_id' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap_for_post( 'edit_post', 'page_id', 'edit_pages' ),
                 'execute_callback'    => 'gw_duplicate_page_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -140,8 +140,8 @@ function gw_read_pages_execute( $input ) {
 
 function gw_create_page_execute( $input ) {
     $post_data = array(
-        'post_title'   => sanitize_text_field( $input['title'] ),
-        'post_content' => wp_kses_post( $input['content'] ),
+        'post_title'   => wp_slash( sanitize_text_field( $input['title'] ) ),
+        'post_content' => wp_slash( (string) $input['content'] ),
         'post_status'  => isset( $input['status'] ) ? sanitize_text_field( $input['status'] ) : 'publish',
         'post_parent'  => isset( $input['parent_id'] ) ? intval( $input['parent_id'] ) : 0,
         'post_type'    => 'page',
@@ -169,19 +169,19 @@ function gw_duplicate_page_execute( $input ) {
     }
 
     $new_post_args = array(
-        'post_title'     => 'Kopie von ' . $post->post_title,
-        'post_content'   => $post->post_content,
+        'post_title'     => wp_slash( 'Kopie von ' . $post->post_title ),
+        'post_content'   => wp_slash( $post->post_content ),
         'post_status'    => 'draft', // Immer als Draft duplizieren, sicherheitshalber
         'post_type'      => $post->post_type,
         'post_author'    => get_current_user_id() ?: $post->post_author,
         'post_parent'    => $post->post_parent,
-        'post_password'  => $post->post_password,
-        'post_excerpt'   => $post->post_excerpt,
+        'post_password'  => wp_slash( $post->post_password ),
+        'post_excerpt'   => wp_slash( $post->post_excerpt ),
         'comment_status' => $post->comment_status,
         'ping_status'    => $post->ping_status,
     );
 
-    $new_post_id = wp_insert_post( $new_post_args );
+    $new_post_id = wp_insert_post( $new_post_args, true );
 
     if ( is_wp_error( $new_post_id ) || empty( $new_post_id ) ) {
         return new WP_Error( 'duplicate_failed', 'Failed to duplicate page.' );
@@ -194,14 +194,17 @@ function gw_duplicate_page_execute( $input ) {
         wp_set_object_terms( $new_post_id, $post_terms, $taxonomy, false );
     }
 
-    // Copy Post Meta
+    // Copy Post Meta (slashed, because add_post_meta() unslashes its value).
+    $skip_meta       = array( '_edit_lock', '_edit_last', '_wp_old_slug', '_wp_old_date' );
     $post_meta_infos = get_post_meta( $page_id );
-    if ( count( $post_meta_infos ) != 0 ) {
-        foreach ( $post_meta_infos as $meta_key => $meta_values ) {
-            foreach ( $meta_values as $meta_value ) {
-                $meta_value = maybe_unserialize( $meta_value );
-                add_post_meta( $new_post_id, $meta_key, $meta_value );
-            }
+    foreach ( $post_meta_infos as $meta_key => $meta_values ) {
+        if ( in_array( $meta_key, $skip_meta, true ) ) {
+            continue;
+        }
+        // Plugins (e.g. Rank Math) may already have written this key on save_post.
+        delete_post_meta( $new_post_id, $meta_key );
+        foreach ( $meta_values as $meta_value ) {
+            add_post_meta( $new_post_id, $meta_key, wp_slash( maybe_unserialize( $meta_value ) ) );
         }
     }
 

@@ -29,7 +29,7 @@ function gw_mcp_register_options_abilities() {
                     ),
                     'required' => [ 'option_name' ]
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'manage_options' ),
                 'execute_callback'    => 'gw_read_option_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -57,7 +57,7 @@ function gw_mcp_register_options_abilities() {
                     ),
                     'required' => [ 'option_name', 'option_value' ]
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'manage_options' ),
                 'execute_callback'    => 'gw_update_option_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )

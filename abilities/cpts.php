@@ -29,7 +29,7 @@ function gw_mcp_register_cpts_abilities() {
                         'cpts' => array( 'type' => 'array' ),
                     ),
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'edit_posts' ),
                 'execute_callback'    => 'gw_list_cpts_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -59,7 +59,7 @@ function gw_mcp_register_cpts_abilities() {
                     ),
                     'required' => [ 'post_type' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_cap( 'edit_posts' ),
                 'execute_callback'    => 'gw_read_cpt_posts_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -97,7 +97,7 @@ function gw_mcp_register_cpts_abilities() {
                     ),
                     'required' => [ 'post_type', 'title', 'content' ],
                 ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => gw_mcp_can_create( null, 'publish' ),
                 'execute_callback'    => 'gw_create_cpt_post_execute',
                 'meta' => array( 'mcp' => array( 'public' => true ) ),
             )
@@ -163,8 +163,8 @@ function gw_create_cpt_post_execute( $input ) {
     }
 
     $post_data = array(
-        'post_title'   => sanitize_text_field( $input['title'] ),
-        'post_content' => wp_kses_post( $input['content'] ),
+        'post_title'   => wp_slash( sanitize_text_field( $input['title'] ) ),
+        'post_content' => wp_slash( (string) $input['content'] ),
         'post_status'  => isset( $input['status'] ) ? sanitize_text_field( $input['status'] ) : 'publish',
         'post_type'    => $post_type,
     );
