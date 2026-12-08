@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-08
+
+### Added
+- `gw/replace-in-post`: replaces an exact text passage in content, title or excerpt of any post, page or CPT entry. Aborts without saving if the number of matches differs from `expected_count`, supports `dry_run` (previews, nothing saved) and `if_modified_gmt` (abort if changed since read). Stores the previous state as a revision before saving, also for post types without revision support (restorable by ID).
+- Optional `slug` parameter for `gw/create-post`, `gw/create-page`, `gw/create-cpt-post` and `gw/update-post`. The final slug is returned; adjustments by WordPress (e.g. `-2`) are reported.
+
+### Changed
+- `gw/read-post-details` now works for any post type (pages, CPTs) and returns the unmodified `post_content` plus type, status, slug, excerpt, parent, menu order, template, dates incl. `modified_gmt`, author and revision support.
+
 ## [1.4.2] - 2026-12-04
 
 ### Fixed

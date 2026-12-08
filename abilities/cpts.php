@@ -94,6 +94,10 @@ function gw_mcp_register_cpts_abilities() {
                             'description' => 'Post status: draft, publish, private.',
                             'default'     => 'publish',
                         ),
+                        'slug' => array(
+                            'type'        => 'string',
+                            'description' => 'Optional URL slug (post_name). Sanitized with sanitize_title(). If the slug is taken, WordPress appends -2 etc.; the final slug is returned.',
+                        ),
                     ),
                     'required' => [ 'post_type', 'title', 'content' ],
                 ),
@@ -169,16 +173,26 @@ function gw_create_cpt_post_execute( $input ) {
         'post_type'    => $post_type,
     );
 
+    $slug = gw_mcp_slug_from_input( $input );
+    if ( is_wp_error( $slug ) ) {
+        return $slug;
+    }
+    if ( null !== $slug ) {
+        $post_data['post_name'] = $slug;
+    }
     $post_id = wp_insert_post( $post_data, true );
 
     if ( is_wp_error( $post_id ) ) {
         return $post_id;
     }
 
-    return array(
-        'id'        => $post_id,
-        'post_type' => $post_type,
-        'url'       => get_permalink( $post_id ),
-        'message'   => 'CPT Post successfully created.',
+    return array_merge(
+        array(
+            'id'        => $post_id,
+            'post_type' => $post_type,
+            'url'       => get_permalink( $post_id ),
+            'message'   => 'CPT Post successfully created.',
+        ),
+        gw_mcp_slug_response( $post_id, $slug )
     );
 }

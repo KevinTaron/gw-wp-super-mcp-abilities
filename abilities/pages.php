@@ -71,7 +71,11 @@ function gw_mcp_register_pages_abilities() {
                             'type'        => 'integer',
                             'description' => 'Optional parent page ID.',
                             'default'     => 0,
-                        )
+                        ),
+                        'slug' => array(
+                            'type'        => 'string',
+                            'description' => 'Optional URL slug (post_name). Sanitized with sanitize_title(). If the slug is taken, WordPress appends -2 etc.; the final slug is returned.',
+                        ),
                     ),
                     'required' => [ 'title', 'content' ],
                 ),
@@ -147,16 +151,26 @@ function gw_create_page_execute( $input ) {
         'post_type'    => 'page',
     );
 
+    $slug = gw_mcp_slug_from_input( $input );
+    if ( is_wp_error( $slug ) ) {
+        return $slug;
+    }
+    if ( null !== $slug ) {
+        $post_data['post_name'] = $slug;
+    }
     $page_id = wp_insert_post( $post_data, true );
 
     if ( is_wp_error( $page_id ) ) {
         return $page_id;
     }
 
-    return array(
-        'id'      => $page_id,
-        'url'     => get_permalink( $page_id ),
-        'message' => 'Page successfully created.',
+    return array_merge(
+        array(
+            'id'      => $page_id,
+            'url'     => get_permalink( $page_id ),
+            'message' => 'Page successfully created.',
+        ),
+        gw_mcp_slug_response( $page_id, $slug )
     );
 }
 

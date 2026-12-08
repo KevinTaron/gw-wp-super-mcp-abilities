@@ -57,14 +57,14 @@ function gw_mcp_register_posts_abilities() {
             'gw/read-post-details',
             array(
                 'category'            => 'gw',
-                'label'               => 'Get Post Details',
-                'description'         => 'Returns complete details of a specific blog post by ID, including its full content.',
+                'label'               => 'Get Content Details (raw)',
+                'description'         => 'Returns the unmodified raw content (block markup, post_content) and core fields of any post, page or custom post type entry by ID: type, status, slug, title, excerpt, parent, template, dates incl. modified_gmt, URL. Use this before gw/update-post or gw/replace-in-post.',
                 'input_schema'        => array(
                     'type'       => 'object',
                     'properties' => array(
                         'post_id' => array(
                             'type'        => 'integer',
-                            'description' => 'The ID of the post to read.',
+                            'description' => 'The ID of the post, page or CPT entry to read.',
                         ),
                     ),
                     'required' => [ 'post_id' ],
@@ -99,6 +99,10 @@ function gw_mcp_register_posts_abilities() {
                             'type'        => 'string',
                             'description' => 'Post status: draft, publish, private.',
                             'default'     => 'draft',
+                        ),
+                        'slug' => array(
+                            'type'        => 'string',
+                            'description' => 'Optional URL slug (post_name). Sanitized with sanitize_title(). If the slug is taken, WordPress appends -2 etc.; the final slug is returned.',
                         ),
                         'categories' => array(
                             'type'        => 'array',
@@ -141,6 +145,10 @@ function gw_mcp_register_posts_abilities() {
                         'status' => array(
                             'type'        => 'string',
                             'description' => 'Post status: draft, publish, private.',
+                        ),
+                        'slug' => array(
+                            'type'        => 'string',
+                            'description' => 'Optional new URL slug (post_name). Changes the URL of published content; WordPress only redirects old slugs automatically for non-hierarchical types (not for pages). The final slug is returned.',
                         ),
                     ),
                     'required' => [ 'post_id' ],
@@ -193,18 +201,31 @@ function gw_read_post_details_execute( $input ) {
     $post_id = intval( $input['post_id'] );
     $post    = get_post( $post_id );
 
-    if ( ! $post || $post->post_type !== 'post' ) {
-        return new WP_Error( 'not_found', 'Post not found or not a blog post' );
+    if ( ! $post || 'auto-draft' === $post->post_status ) {
+        return new WP_Error( 'not_found', 'Content not found.' );
     }
 
+    $author = get_userdata( $post->post_author );
+
     return array(
-        'id'      => $post->ID,
-        'title'   => $post->post_title,
-        'content' => $post->post_content,
-        'status'  => $post->post_status,
-        'url'     => get_permalink( $post->ID ),
-        'date'    => get_the_date( 'Y-m-d H:i:s', $post->ID ),
-        'author'  => get_the_author_meta( 'display_name', $post->post_author ),
+        'id'                 => $post->ID,
+        'type'               => $post->post_type,
+        'status'             => $post->post_status,
+        'slug'               => $post->post_name,
+        'title'              => $post->post_title,
+        'content'            => $post->post_content,
+        'excerpt'            => $post->post_excerpt,
+        'parent'             => (int) $post->post_parent,
+        'menu_order'         => (int) $post->menu_order,
+        'template'           => get_page_template_slug( $post ),
+        'url'                => get_permalink( $post ),
+        'date'               => $post->post_date,
+        'date_gmt'           => $post->post_date_gmt,
+        'modified'           => $post->post_modified,
+        'modified_gmt'       => $post->post_modified_gmt,
+        'author'             => $author ? $author->display_name : '',
+        'author_id'          => (int) $post->post_author,
+        'supports_revisions' => post_type_supports( $post->post_type, 'revisions' ),
     );
 }
 
@@ -220,16 +241,26 @@ function gw_create_post_execute( $input ) {
         $post_data['post_category'] = array_map( 'intval', $input['categories'] );
     }
 
+    $slug = gw_mcp_slug_from_input( $input );
+    if ( is_wp_error( $slug ) ) {
+        return $slug;
+    }
+    if ( null !== $slug ) {
+        $post_data['post_name'] = $slug;
+    }
     $post_id = wp_insert_post( $post_data, true );
 
     if ( is_wp_error( $post_id ) ) {
         return $post_id;
     }
 
-    return array(
-        'id'      => $post_id,
-        'url'     => get_permalink( $post_id ),
-        'message' => 'Post successfully created.',
+    return array_merge(
+        array(
+            'id'      => $post_id,
+            'url'     => get_permalink( $post_id ),
+            'message' => 'Post successfully created.',
+        ),
+        gw_mcp_slug_response( $post_id, $slug )
     );
 }
 
@@ -257,15 +288,25 @@ function gw_update_post_execute( $input ) {
         $post_data['post_status'] = sanitize_text_field( $input['status'] );
     }
 
+    $slug = gw_mcp_slug_from_input( $input );
+    if ( is_wp_error( $slug ) ) {
+        return $slug;
+    }
+    if ( null !== $slug ) {
+        $post_data['post_name'] = $slug;
+    }
     $updated_post_id = wp_update_post( $post_data, true );
 
     if ( is_wp_error( $updated_post_id ) ) {
         return $updated_post_id;
     }
 
-    return array(
-        'id'      => $updated_post_id,
-        'url'     => get_permalink( $updated_post_id ),
-        'message' => 'Content successfully updated.',
+    return array_merge(
+        array(
+            'id'      => $updated_post_id,
+            'url'     => get_permalink( $updated_post_id ),
+            'message' => 'Content successfully updated.',
+        ),
+        gw_mcp_slug_response( $updated_post_id, $slug )
     );
 }

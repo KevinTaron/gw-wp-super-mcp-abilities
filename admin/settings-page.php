@@ -197,9 +197,10 @@ function gw_mcp_render_settings_page() {
             'title' => 'Beiträge (Posts)',
             'fields'=> [
                 'read_posts'        => [ 'label' => 'Posts lesen', 'desc' => 'gw/read-posts - Erlaubt es, die neuesten Blog-Einträge auszulesen.' ],
-                'read_post_details' => [ 'label' => 'Post Details lesen', 'desc' => 'gw/read-post-details - Läd den kompletten Inhalt und Meta eines Beitrags.' ],
+                'read_post_details' => [ 'label' => 'Post Details lesen', 'desc' => 'gw/read-post-details - Lädt den unveränderten Inhalt (Blockcode) samt Typ, Status, Slug und Datum von Beiträgen, Seiten und CPTs.' ],
                 'create_post'       => [ 'label' => 'Posts erstellen', 'desc' => 'gw/create-post - Generiert automatisch neue Blog-Artikel aus dem Chat heraus.' ],
                 'update_post'       => [ 'label' => 'Beiträge aktualisieren', 'desc' => 'gw/update-post - Bearbeitet bestehende Posts, Seiten oder CPTs anstatt sie neu anzulegen.' ],
+                'replace_in_post'   => [ 'label' => 'Text gezielt ersetzen', 'desc' => 'gw/replace-in-post - Ersetzt eine exakte Textstelle mit Trefferzahl-Prüfung, Testmodus und Revision (statt den ganzen Inhalt zu überschreiben).' ],
             ]
         ],
         'pages' => [

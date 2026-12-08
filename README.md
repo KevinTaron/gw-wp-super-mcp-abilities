@@ -15,6 +15,7 @@ A WordPress plugin that exposes posts, pages, custom post types, taxonomies, met
 
 ### 📖 Content Reading
 - **Posts** — List and read blog posts with full content, excerpts and metadata
+- **Raw Content** — Read the unmodified block markup of any post, page or CPT entry incl. type, status, slug and modification date
 - **Pages** — Browse all published pages with hierarchy information
 - **Custom Post Types** — Discover and read any registered CPT (products, events, etc.)
 - **Metadata** — Access custom fields for any post, page or CPT
@@ -31,7 +32,8 @@ A WordPress plugin that exposes posts, pages, custom post types, taxonomies, met
 
 ### ✏️ Content Writing
 - **Create Posts** — Generate new blog posts from your AI assistant
-- **Update Posts** — Edit existing posts, pages and CPTs
+- **Update Posts** — Edit existing posts, pages and CPTs (optionally set the slug)
+- **Replace Text** — Change an exact passage instead of overwriting the whole content: expected match count, dry run, revision before saving
 - **Create Pages** — Generate new pages including sub-pages
 - **Duplicate Pages** — Clone pages with all metadata
 - **Create CPT Posts** — Generate content for any custom post type
@@ -95,15 +97,16 @@ Each ability can be individually toggled on or off:
 | Slug | Description |
 |---|---|
 | `gw/read-posts` | Returns published blog posts with title, URL, date, excerpt and ID |
-| `gw/read-post-details` | Returns complete details of a specific blog post by ID |
-| `gw/create-post` | Creates a new blog post |
-| `gw/update-post` | Updates an existing post, page or CPT |
+| `gw/read-post-details` | Returns the raw content (block markup) and core fields of any post, page or CPT entry by ID |
+| `gw/create-post` | Creates a new blog post (optional `slug`) |
+| `gw/update-post` | Updates an existing post, page or CPT (optional `slug`) |
+| `gw/replace-in-post` | Replaces an exact text passage with match-count check, dry run and revision |
 
 ### Pages
 | Slug | Description |
 |---|---|
 | `gw/read-pages` | Returns published pages with title, URL and date |
-| `gw/create-page` | Creates a new WordPress page |
+| `gw/create-page` | Creates a new WordPress page (optional `slug`) |
 | `gw/duplicate-page` | Duplicates an existing page with all metadata |
 
 ### Custom Post Types
